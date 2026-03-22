@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Market Intelligence Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-glow: rgba(99,102,241,0.15);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --green: #10b981;
+      --red: #f43f5e;
+      --yellow: #f59e0b;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+    header span { font-size: 0.8rem; color: var(--text-muted); margin-left: 4px; }
+
+    /* ── Main layout ── */
+    main { max-width: 900px; margin: 0 auto; padding: 48px 24px; }
+
+    /* ── Input card ── */
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .input-card h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .input-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .field input::placeholder { color: var(--text-dim); }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Progress ── */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 32px;
+      display: none;
+    }
+    .progress-card.visible { display: block; }
+    .progress-title { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 20px; }
+
+    .steps { display: flex; gap: 0; margin-bottom: 20px; }
+    .step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px; left: 50%;
+      width: 100%; height: 2px;
+      background: var(--border);
+      z-index: 0;
+      transition: background 0.4s;
+    }
+    .step.done:not(:last-child)::after { background: var(--accent); }
+
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      position: relative; z-index: 1;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .step.active .step-dot { border-color: var(--accent); background: var(--accent-glow); }
+    .step.done .step-dot { background: var(--accent); border-color: var(--accent); }
+    .step-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    .step.active .step-label { color: var(--accent-light); }
+    .step.done .step-label { color: var(--text); }
+
+    .progress-message { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Briefing ── */
+    .briefing { display: none; }
+    .briefing.visible { display: block; }
+
+    .briefing-header {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .briefing-header h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; }
+    .briefing-header .role-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--accent-glow);
+      color: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .sections-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 680px) { .sections-grid { grid-template-columns: 1fr; } }
+    .section-full { grid-column: 1 / -1; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .section:hover { border-color: var(--border); }
+
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-icon { font-size: 18px; }
+    .section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+
+    .overview-text { font-size: 0.95rem; line-height: 1.75; color: var(--text); }
+
+    ul.bullet-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    ul.bullet-list li {
+      font-size: 0.88rem;
+      color: var(--text);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.55;
+    }
+    ul.bullet-list li::before {
+      content: '›';
+      position: absolute; left: 0;
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tag:hover { color: var(--accent-light); border-color: var(--accent); }
+
+    .strengths li::before { color: var(--green); }
+    .red-flags li::before { color: var(--red); }
+    .pm li::before { color: var(--blue); }
+    .ai li::before { color: var(--purple); }
+    .financial li::before { color: var(--yellow); }
+    .angles li::before { color: var(--accent-light); }
+    .questions li::before { content: '?'; color: var(--yellow); font-weight: 800; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+    footer span { color: var(--text-muted); }
+
+    /* ── Error ── */
+    .error-card {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 12px;
+      padding: 20px 24px;
+      color: #fda4af;
+      font-size: 0.9rem;
+      display: none;
+      margin-bottom: 24px;
+    }
+    .error-card.visible { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🔍</div>
+  <h1>PM Market Intelligence <span>Beta</span></h1>
+</header>
+
+<main>
+  <div class="input-card">
+    <h2>Company Research Briefing</h2>
+    <p>Enter a company name and optional role to generate a deep-dive PM intelligence briefing powered by real-time web research.</p>
+    <div class="form-row">
+      <div class="field">
+        <label>Company Name *</label>
+        <input type="text" id="company" placeholder="e.g. Stripe, Figma, Notion" />
+      </div>
+      <div class="field">
+        <label>Role Title (optional)</label>
+        <input type="text" id="role" placeholder="e.g. Senior Product Manager" />
+      </div>
+    </div>
+    <button class="btn" id="generate-btn" onclick="generate()">
+      <span id="btn-text">Generate Briefing</span>
+    </button>
+  </div>
+
+  <div class="error-card" id="error-card"></div>
+
+  <div class="progress-card" id="progress-card">
+    <div class="progress-title">Research Pipeline</div>
+    <div class="steps">
+      <div class="step" id="step-researching">
+        <div class="step-dot" id="dot-researching">1</div>
+        <div class="step-label">Research</div>
+      </div>
+      <div class="step" id="step-analyzing">
+        <div class="step-dot" id="dot-analyzing">2</div>
+        <div class="step-label">Analysis</div>
+      </div>
+      <div class="step" id="step-writing">
+        <div class="step-dot" id="dot-writing">3</div>
+        <div class="step-label">Briefing</div>
+      </div>
+      <div class="step" id="step-complete">
+        <div class="step-dot" id="dot-complete">✓</div>
+        <div class="step-label">Done</div>
+      </div>
+    </div>
+    <div class="progress-message">
+      <div class="spinner" id="spinner"></div>
+      <span id="progress-text">Initializing...</span>
+    </div>
+  </div>
+
+  <div class="briefing" id="briefing"></div>
+</main>
+
+<footer>Powered by <span>GPT-4o-mini · Tavily</span></footer>
+
+<script>
+  let currentRole = '';
+
+  function setStep(stage) {
+    const order = ['researching', 'analyzing', 'writing', 'complete'];
+    const idx = order.indexOf(stage);
+    order.forEach((s, i) => {
+      const el = document.getElementById(`step-${s}`);
+      const dot = document.getElementById(`dot-${s}`);
+      el.className = 'step';
+      if (i < idx) { el.classList.add('done'); dot.textContent = '✓'; }
+      else if (i === idx) { el.classList.add('active'); }
+    });
+  }
+
+  function renderBriefing(data) {
+    const b = document.getElementById('briefing');
+    b.className = 'briefing visible';
+
+    const roleHtml = currentRole
+      ? `<div class="role-badge">Role: ${currentRole}</div>`
+      : '';
+
+    const listHtml = (items, cls = '') =>
+      `<ul class="bullet-list ${cls}">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+
+    const sources = data.sources.map(url => {
+      try {
+        const host = new URL(url).hostname.replace('www.', '');
+        return `<a class="tag" href="${url}" target="_blank" rel="noopener">${host}</a>`;
+      } catch { return `<span class="tag">${url}</span>`; }
+    }).join('');
+
+    b.innerHTML = `
+      <div class="briefing-header">
+        <h2>${data.company_name}</h2>
+        ${roleHtml}
+      </div>
+
+      <div class="sections-grid">
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">🏢</span>
+            <span class="section-title">Company Overview</span>
+          </div>
+          <p class="overview-text">${data.company_overview}</p>
+        </div>
+
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">📰</span>
+            <span class="section-title">Recent Strategic Moves</span>
+          </div>
+          ${listHtml(data.recent_moves)}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">💪</span>
+            <span class="section-title">Strengths</span>
+          </div>
+          ${listHtml(data.strengths, 'strengths')}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">⚠️</span>
+            <span class="section-title">Red Flags</span>
+          </div>
+          ${listHtml(data.red_flags, 'red-flags')}
+        </div>
+
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">🏆</span>
+            <span class="section-title">Competitive Landscape</span>
+          </div>
+          <p class="overview-text">${data.competitive_landscape}</p>
+        </div>
+
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">🧠</span>
+            <span class="section-title">PM Insights</span>
+          </div>
+          ${listHtml(data.pm_insights, 'pm')}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">🤖</span>
+            <span class="section-title">AI Insights</span>
+          </div>
+          ${listHtml(data.ai_insights, 'ai')}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">💰</span>
+            <span class="section-title">Financial Insights</span>
+          </div>
+          ${listHtml(data.financial_insights, 'financial')}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">🎯</span>
+            <span class="section-title">Interview Angles</span>
+          </div>
+          ${listHtml(data.interview_angles, 'angles')}
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-icon">❓</span>
+            <span class="section-title">Questions to Ask</span>
+          </div>
+          ${listHtml(data.questions_to_ask, 'questions')}
+        </div>
+
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">🔗</span>
+            <span class="section-title">Sources</span>
+          </div>
+          <div class="tag-list">${sources}</div>
+        </div>
+      </div>
+    `;
+
+    b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function generate() {
+    const company = document.getElementById('company').value.trim();
+    const role = document.getElementById('role').value.trim();
+
+    if (!company) {
+      document.getElementById('company').focus();
+      return;
+    }
+
+    currentRole = role;
+
+    const btn = document.getElementById('generate-btn');
+    const btnText = document.getElementById('btn-text');
+    const progressCard = document.getElementById('progress-card');
+    const errorCard = document.getElementById('error-card');
+    const briefing = document.getElementById('briefing');
+
+    btn.disabled = true;
+    btnText.textContent = 'Generating...';
+    progressCard.className = 'progress-card visible';
+    errorCard.className = 'error-card';
+    briefing.className = 'briefing';
+    document.getElementById('progress-text').textContent = 'Starting research pipeline...';
+    setStep('researching');
+
+    try {
+      const response = await fetch('/briefing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company_name: company, role_title: role || null }),
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (raw === '[DONE]') break;
+
+          let event;
+          try { event = JSON.parse(raw); } catch { continue; }
+
+          const { stage, message, briefing: briefingData } = event;
+
+          if (message) document.getElementById('progress-text').textContent = message;
+
+          if (stage === 'complete' && briefingData) {
+            setStep('complete');
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('progress-text').textContent = 'Briefing ready!';
+            renderBriefing(briefingData);
+          } else if (stage === 'error') {
+            throw new Error(message || 'Unknown error');
+          } else if (['researching', 'analyzing', 'writing'].includes(stage)) {
+            setStep(stage);
+          }
+        }
+      }
+    } catch (err) {
+      errorCard.className = 'error-card visible';
+      errorCard.textContent = `Error: ${err.message}`;
+      progressCard.className = 'progress-card';
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = 'Generate Briefing';
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generate();
+  });
+</script>
+</body>
+</html>
