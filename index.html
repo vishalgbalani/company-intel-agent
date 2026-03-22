@@ -374,6 +374,15 @@
           <p class="overview-text">${data.company_overview}</p>
         </div>
 
+        ${data.product_overview ? `
+        <div class="section section-full">
+          <div class="section-header">
+            <span class="section-icon">📦</span>
+            <span class="section-title">Product Overview</span>
+          </div>
+          <p class="overview-text">${data.product_overview}</p>
+        </div>` : ''}
+
         <div class="section section-full">
           <div class="section-header">
             <span class="section-icon">📰</span>

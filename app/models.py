@@ -10,6 +10,7 @@ class CompanyRequest(BaseModel):
 class CompanyBriefing(BaseModel):
     company_name: str
     company_overview: str
+    product_overview: Optional[str] = None
     recent_moves: List[str]
     strengths: List[str]
     red_flags: List[str]

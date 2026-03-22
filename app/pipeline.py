@@ -86,6 +86,7 @@ def create_briefing_writer_agent(company_name: str, product_name: Optional[str])
 Using the research and analysis provided, produce a complete, polished CompanyBriefing. Requirements:
 
 - company_overview: 3 clear sentences on what the company does, its market position, and core business model
+- product_overview: {f'3-5 sentences describing {product_name}, its market position, key features, and how it fits into the company strategy' if product_name else 'leave as null — no product specified'}
 - recent_moves: 5-7 specific, dated strategic moves (product launches, acquisitions, partnerships, leadership changes)
 - strengths: 3-5 concrete competitive advantages with evidence
 - red_flags: 3-5 genuine concerns or challenges a PM should know about
