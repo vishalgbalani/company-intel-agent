@@ -4,7 +4,7 @@ from typing import List, Optional
 
 class CompanyRequest(BaseModel):
     company_name: str
-    role_title: Optional[str] = None
+    product_name: Optional[str] = None
 
 
 class CompanyBriefing(BaseModel):

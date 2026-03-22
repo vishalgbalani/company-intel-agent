@@ -276,16 +276,16 @@
 
 <main>
   <div class="input-card">
-    <h2>Company Research Briefing</h2>
-    <p>Enter a company name and optional role to generate a deep-dive PM intelligence briefing powered by real-time web research.</p>
+    <h2>PM Market Intelligence Agent</h2>
+    <p>Company research, competitive analysis, and product intelligence — built for Product Managers.</p>
     <div class="form-row">
       <div class="field">
         <label>Company Name *</label>
         <input type="text" id="company" placeholder="e.g. Stripe, Figma, Notion" />
       </div>
       <div class="field">
-        <label>Role Title (optional)</label>
-        <input type="text" id="role" placeholder="e.g. Senior Product Manager" />
+        <label>Product / Service Name (optional)</label>
+        <input type="text" id="product" placeholder="e.g. Uber Eats, AWS Lambda, Shopify POS" />
       </div>
     </div>
     <button class="btn" id="generate-btn" onclick="generate()">
@@ -327,7 +327,7 @@
 <footer>Powered by <span>GPT-4o-mini · Tavily</span></footer>
 
 <script>
-  let currentRole = '';
+  let currentProduct = '';
 
   function setStep(stage) {
     const order = ['researching', 'analyzing', 'writing', 'complete'];
@@ -345,8 +345,8 @@
     const b = document.getElementById('briefing');
     b.className = 'briefing visible';
 
-    const roleHtml = currentRole
-      ? `<div class="role-badge">Role: ${currentRole}</div>`
+    const roleHtml = currentProduct
+      ? `<div class="role-badge">Product: ${currentProduct}</div>`
       : '';
 
     const listHtml = (items, cls = '') =>
@@ -461,14 +461,14 @@
 
   async function generate() {
     const company = document.getElementById('company').value.trim();
-    const role = document.getElementById('role').value.trim();
+    const product = document.getElementById('product').value.trim();
 
     if (!company) {
       document.getElementById('company').focus();
       return;
     }
 
-    currentRole = role;
+    currentProduct = product;
 
     const btn = document.getElementById('generate-btn');
     const btnText = document.getElementById('btn-text');
@@ -488,7 +488,7 @@
       const response = await fetch('/briefing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company_name: company, role_title: role || null }),
+        body: JSON.stringify({ company_name: company, product_name: product || null }),
       });
 
       const reader = response.body.getReader();

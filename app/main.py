@@ -35,7 +35,7 @@ async def generate_briefing(request: CompanyRequest):
     async def event_stream():
         yield f"data: {json.dumps({'session_id': session_id, 'stage': 'started', 'message': 'Starting research pipeline...'})}\n\n"
 
-        async for event in run_pipeline(request.company_name, request.role_title):
+        async for event in run_pipeline(request.company_name, request.product_name):
             yield f"data: {json.dumps(event)}\n\n"
 
         yield "data: [DONE]\n\n"

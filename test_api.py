@@ -6,17 +6,17 @@ import asyncio
 import sys
 
 
-async def test(company: str = "Stripe", role: str = "Senior Product Manager"):
+async def test(company: str = "Stripe", product: str = "Stripe Connect"):
     print(f"\n{'='*60}")
     print(f"Company: {company}")
-    print(f"Role:    {role}")
+    print(f"Product: {product}")
     print('='*60)
 
     async with httpx.AsyncClient(timeout=300) as client:
         async with client.stream(
             "POST",
             "http://localhost:8000/briefing",
-            json={"company_name": company, "role_title": role},
+            json={"company_name": company, "product_name": product},
         ) as response:
             if response.status_code != 200:
                 print(f"Error: HTTP {response.status_code}")
@@ -77,5 +77,5 @@ async def test(company: str = "Stripe", role: str = "Senior Product Manager"):
 
 if __name__ == "__main__":
     company = sys.argv[1] if len(sys.argv) > 1 else "Stripe"
-    role = sys.argv[2] if len(sys.argv) > 2 else "Senior Product Manager"
-    asyncio.run(test(company, role))
+    product = sys.argv[2] if len(sys.argv) > 2 else "Stripe Connect"
+    asyncio.run(test(company, product))

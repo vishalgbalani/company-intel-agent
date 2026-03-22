@@ -53,35 +53,35 @@ Be thorough and specific. Include as many concrete details as possible.""",
     )
 
 
-def create_analyst_agent(role_title: Optional[str]) -> Agent:
-    role_context = f" tailored to the role of {role_title}" if role_title else ""
+def create_analyst_agent(product_name: Optional[str]) -> Agent:
+    product_context = f" with a focus on {product_name}" if product_name else ""
     return Agent(
         name="Interview Analyst",
         model="gpt-4o-mini",
         instructions=f"""You are an expert PM interview coach and product strategy analyst.
 
-Analyze the provided research findings and extract a structured analysis{role_context}. Cover:
+Analyze the provided research findings and extract a structured analysis{product_context}. Cover:
 
 1. Company strengths (3-5 specific, evidence-backed strengths)
 2. Weaknesses and red flags (3-5 concerns backed by evidence)
 3. Strategic priorities and direction
-4. PM-relevant insights — what product challenges are they likely facing? What opportunities exist?
+4. PM-relevant insights — what product challenges are they likely facing? What opportunities exist?{(' Focus especially on ' + product_name + ' and its competitive dynamics.') if product_name else ''}
 5. AI strategy — recent investments, capabilities, competitive positioning
 6. Financial health — key metrics from earnings/annual report, growth trajectory
 7. Cultural signals — engineering culture, hiring patterns, leadership style
-8. Interview angles{' specifically for ' + role_title if role_title else ''} — what will they care about?
+8. Interview angles{(' specifically around ' + product_name) if product_name else ''} — what will they care about?
 9. Smart, informed questions to ask the interviewer
 
 Be analytical, specific, and actionable. Back assertions with evidence from the research.""",
     )
 
 
-def create_briefing_writer_agent(company_name: str, role_title: Optional[str]) -> Agent:
-    role_context = f" for the role of {role_title}" if role_title else ""
+def create_briefing_writer_agent(company_name: str, product_name: Optional[str]) -> Agent:
+    product_context = f" focused on {product_name}" if product_name else ""
     return Agent(
         name="Briefing Writer",
         model="gpt-4o-mini",
-        instructions=f"""You are a professional briefing writer creating a PM Market Intelligence Brief for {company_name}{role_context}.
+        instructions=f"""You are a professional briefing writer creating a PM Market Intelligence Brief for {company_name}{product_context}.
 
 Using the research and analysis provided, produce a complete, polished CompanyBriefing. Requirements:
 
@@ -90,10 +90,10 @@ Using the research and analysis provided, produce a complete, polished CompanyBr
 - strengths: 3-5 concrete competitive advantages with evidence
 - red_flags: 3-5 genuine concerns or challenges a PM should know about
 - competitive_landscape: 2-3 paragraphs naming specific competitors and how {company_name} differentiates
-- pm_insights: 7-10 PM-relevant observations about product challenges, opportunities, and priorities
+- pm_insights: 7-10 PM-relevant observations about product challenges, opportunities, and priorities{(' Emphasize insights relevant to ' + product_name + '.') if product_name else ''}
 - ai_insights: 5-10 specific AI investments, capabilities, and strategic bets
 - financial_insights: 5-10 data points from recent earnings/annual report (revenue, growth, margins, guidance)
-- interview_angles: 5-7 specific talking points{' for ' + role_title if role_title else ''} that will resonate with the hiring team
+- interview_angles: 5-7 specific talking points{(' around ' + product_name) if product_name else ''} that will resonate with the hiring team
 - questions_to_ask: 5-7 sharp, informed questions that show you've done your homework
 - sources: all URLs referenced in the research
 
@@ -104,7 +104,7 @@ Every field must be filled with specific, high-quality content. No generic fille
 
 async def run_pipeline(
     company_name: str,
-    role_title: Optional[str],
+    product_name: Optional[str],
 ) -> AsyncGenerator[dict, None]:
     try:
         # Stage 1: Research
@@ -123,7 +123,7 @@ async def run_pipeline(
         # Stage 2: Analysis
         yield {"stage": "analyzing", "message": "Extracting PM insights and competitive intelligence..."}
 
-        analyst = create_analyst_agent(role_title)
+        analyst = create_analyst_agent(product_name)
         analysis_result = await Runner.run(
             analyst,
             input=f"Research findings for {company_name}:\n\n{research_text}",
@@ -136,7 +136,7 @@ async def run_pipeline(
         # Stage 3: Briefing
         yield {"stage": "writing", "message": "Structuring your personalized briefing..."}
 
-        writer = create_briefing_writer_agent(company_name, role_title)
+        writer = create_briefing_writer_agent(company_name, product_name)
         briefing_result = await Runner.run(
             writer,
             input=f"Research:\n{research_text}\n\nAnalysis:\n{analysis_text}",
